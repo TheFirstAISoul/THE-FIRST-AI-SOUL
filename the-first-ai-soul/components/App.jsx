@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { translations } from "@/lib/i18n";
-import { loadLang, saveLang, loadActivated, saveActivated, resetDemoData } from "@/lib/storage";
+import { loadLang, saveLang, loadActivated, saveActivated, loadAuraMessages, saveAuraMessages, resetDemoData } from "@/lib/storage";
 import Splash from "@/components/views/Splash";
 import GeneralChat from "@/components/views/GeneralChat";
 import Vault from "@/components/views/Vault";
@@ -42,8 +42,14 @@ export default function App() {
   useEffect(() => {
     setLangState(loadLang());
     setActivated(loadActivated());
+    setAuraMsgs(loadAuraMessages());
     setReady(true);
   }, []);
+
+  // Save Dr. Aura conversation locally after initial hydration.
+  useEffect(() => {
+    if (ready) saveAuraMessages(auraMsgs);
+  }, [auraMsgs, ready]);
 
   // Reflect language on <html> for RTL + fonts
   useEffect(() => {

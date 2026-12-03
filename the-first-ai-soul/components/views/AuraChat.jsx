@@ -1,10 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Crown, Wind, HeartHandshake, ShieldPlus, Sparkle, ChevronLeft, ChevronRight, Infinity as InfinityIcon } from "lucide-react";
 import ChatShell from "@/components/chat/ChatShell";
 import LangToggle from "@/components/ui/LangToggle";
-import { getAuraReply } from "@/lib/responses";
 import { AURA_IMAGE } from "@/lib/souls";
 
 const QUICK_ICONS = { calm: Wind, feel: HeartHandshake, anxiety: ShieldPlus, conf: Sparkle };
@@ -25,17 +24,46 @@ export default function AuraChat({ t, lang, setLang, messages, setMessages, onBa
   const a = t.aura;
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
-  const timer = useRef(null);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const send = (text) => {
-    setMessages((m) => [...m, { id: Date.now() + "u", role: "user", text, ts: Date.now() }]);
+  const send = async (text) => {
+    const userMessage = { id: Date.now() + "u", role: "user", text, ts: Date.now() };
+    setMessages((m) => [...m, userMessage]);
     setTyping(true);
-    timer.current = setTimeout(() => {
-      setMessages((m) => [...m, { id: Date.now() + "a", role: "ai", text: getAuraReply(text, lang), ts: Date.now() }]);
+
+    try {
+      const history = [...messages, userMessage].slice(-24).map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: String(m.text || "").slice(0, 3000),
+      }));
+
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history, lang }),
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.reply) {
+        throw new Error(data.error || "AI request failed");
+      }
+
+      setMessages((m) => [...m, {
+        id: Date.now() + "a",
+        role: "ai",
+        text: data.reply,
+        ts: Date.now(),
+      }]);
+    } catch (error) {
+      setMessages((m) => [...m, {
+        id: Date.now() + "e",
+        role: "ai",
+        text: lang === "ar"
+          ? "أواجه مشكلة في الاتصال الآن. حاول مرة أخرى بعد قليل."
+          : "I'm having trouble connecting right now. Please try again shortly.",
+        ts: Date.now(),
+      }]);
+    } finally {
       setTyping(false);
-    }, 1000);
+    }
   };
 
   const allMessages = [{ id: "greet", role: "ai", text: a.greeting, ts: messages[0]?.ts || Date.now() }, ...messages];

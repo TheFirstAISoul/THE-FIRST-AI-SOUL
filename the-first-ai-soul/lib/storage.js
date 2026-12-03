@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   activated: "soul_activated",
   chatDate: "chat_date",
   chatCount: "chat_count",
+  auraHistory: "aura_history",
 };
 
 export const FREE_DAILY_LIMIT = 20;
@@ -32,6 +33,21 @@ export function saveLang(lang) { safeSet(STORAGE_KEYS.lang, lang); }
 export function loadActivated() { return safeGet(STORAGE_KEYS.activated) === "true"; }
 export function saveActivated(v) { safeSet(STORAGE_KEYS.activated, v ? "true" : "false"); }
 
+export function loadAuraMessages() {
+  try {
+    const parsed = JSON.parse(safeGet(STORAGE_KEYS.auraHistory) || "[]");
+    return Array.isArray(parsed) ? parsed.slice(-100) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function saveAuraMessages(messages) {
+  if (Array.isArray(messages)) {
+    safeSet(STORAGE_KEYS.auraHistory, JSON.stringify(messages.slice(-100)));
+  }
+}
+
 // Daily quota: if chat_date != today, reset chat_count to 0 and update chat_date.
 export function loadChatCount() {
   const today = todayISO();
@@ -56,5 +72,6 @@ export function resetDemoData() {
     window.localStorage.removeItem(STORAGE_KEYS.activated);
     window.localStorage.removeItem(STORAGE_KEYS.chatDate);
     window.localStorage.removeItem(STORAGE_KEYS.chatCount);
+    window.localStorage.removeItem(STORAGE_KEYS.auraHistory);
   } catch (e) { /* ignore */ }
 }
