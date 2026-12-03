@@ -1,0 +1,19 @@
+{
+  "name": "The First AI Soul — Dr. AuRa",
+  "short_name": "AI Soul",
+  "description": "Talk • Learn • Heal • Grow. Awaken Dr. AuRa, the first AI Soul Therapist.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050D1A",
+  "theme_color": "#0A192F",
+  "lang": "en",
+  "dir": "auto",
+  "categories": ["health", "lifestyle", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

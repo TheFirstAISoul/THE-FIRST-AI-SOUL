@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme tokens ─────────────────────────────────────────── */
+:root {
+  --abyss: #0a192f;
+  --abyss-deep: #050d1a;
+  --neon: #00ffff;
+  --silver: #c0c8d4;
+  /* --font-chakra / --font-plexar / --font-mono-src are injected by next/font in app/layout.jsx */
+  --font-display: var(--font-chakra), var(--font-plexar), system-ui, sans-serif;
+  --font-body: var(--font-plexar), system-ui, sans-serif;
+  --font-mono: var(--font-mono-src), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--abyss-deep);
+  color: #e6ebf2;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+[dir="rtl"] .font-display { letter-spacing: 0 !important; }
+[dir="rtl"] .tracking-ar-reset { letter-spacing: 0 !important; }
+
+::selection { background: rgba(0, 255, 255, 0.3); color: #fff; }
+
+/* ── Surfaces ─────────────────────────────────────────────── */
+.glass {
+  background: linear-gradient(160deg, rgba(22, 50, 90, 0.55), rgba(10, 25, 47, 0.7));
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(0, 255, 255, 0.14);
+}
+.glass-strong {
+  background: linear-gradient(160deg, rgba(15, 36, 64, 0.92), rgba(5, 13, 26, 0.96));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 255, 0.18);
+}
+
+.text-chrome {
+  background: linear-gradient(180deg, #ffffff 0%, #e6ebf2 35%, #8892a6 60%, #e6ebf2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-neon-glow { text-shadow: 0 0 10px rgba(0, 255, 255, 0.75), 0 0 28px rgba(0, 255, 255, 0.35); }
+
+/* Angled cyber corners */
+.cut-corners {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+/* ── Backgrounds ──────────────────────────────────────────── */
+.lab-grid {
+  background-image:
+    linear-gradient(rgba(0, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+.grid-floor {
+  background-image:
+    linear-gradient(rgba(0, 255, 255, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 255, 0.35) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 50%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 50%, transparent);
+  animation: floor-move 6s linear infinite;
+}
+.scanlines {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.chat-pattern {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(0, 255, 255, 0.09) 1px, transparent 0),
+    radial-gradient(ellipse at top, rgba(0, 255, 255, 0.06), transparent 60%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn-neon {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #00b8c4, #00ffff 50%, #00b8c4);
+  color: #031220;
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.6), 0 0 48px rgba(0, 255, 255, 0.25), inset 0 0 12px rgba(255, 255, 255, 0.5);
+}
+.btn-neon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: sweep 3.2s ease-in-out infinite;
+}
+.btn-ghost-neon {
+  border: 1px solid rgba(0, 255, 255, 0.45);
+  background: rgba(0, 255, 255, 0.06);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.18), inset 0 0 10px rgba(0, 255, 255, 0.08);
+  color: #7df9ff;
+}
+.btn-ghost-neon:hover { background: rgba(0, 255, 255, 0.14); box-shadow: 0 0 16px rgba(0, 255, 255, 0.4); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ── Keyframes ────────────────────────────────────────────── */
+@keyframes sweep { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes floor-move { from { background-position: 0 0; } to { background-position: 0 48px; } }
+@keyframes flicker {
+  0%, 100% { opacity: 1; } 41% { opacity: 1; } 42% { opacity: 0.4; } 43% { opacity: 1; }
+  77% { opacity: 1; } 78% { opacity: 0.55; } 80% { opacity: 1; }
+}
+@keyframes ring-pulse { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes scan-y { 0% { transform: translateY(-100%); } 100% { transform: translateY(400%); } }
+.anim-flicker { animation: flicker 4s linear infinite; }
+.anim-ring { animation: ring-pulse 2.4s ease-out infinite; }
+.anim-scan { animation: scan-y 3.5s linear infinite; }
