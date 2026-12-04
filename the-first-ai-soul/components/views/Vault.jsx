@@ -178,7 +178,7 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
   }, []);
 
   const visibleMarketItems = marketItems.filter(
-    (item) => !/dr[\\s._-]*aura|د[\\s.،-]*[أإآا]ورا[ء]?/i.test(item.name || "")
+    (item) => !/dr\.?\s*aura|د\.?\s*[أإآا]ورا[ء]?/i.test(item.name || "")
   );
 
   return (
