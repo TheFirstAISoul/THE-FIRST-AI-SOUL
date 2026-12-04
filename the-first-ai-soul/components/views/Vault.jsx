@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Lock, Play, Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network, ShieldCheck, Zap,
