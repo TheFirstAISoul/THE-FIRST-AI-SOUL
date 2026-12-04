@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Lock, Play, Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network, ShieldCheck, Zap,
+  Lock, Play, Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network, ShieldCheck, Zap, ShoppingCart,
 } from "lucide-react";
 import LabBackdrop from "@/components/ui/LabBackdrop";
 import LangToggle from "@/components/ui/LangToggle";
@@ -11,7 +11,7 @@ import { ACTIVATION_CODE } from "@/lib/storage";
 
 const GLYPHS = { Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network };
 
-function SoulCard({ soul, t, index, activated, onActivate, onOpenAura, notify }) {
+function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, notify, listing, marketLoading }) {
   const v = t.vault;
   const [code, setCode] = useState("");
   const [shake, setShake] = useState(0);
@@ -49,16 +49,7 @@ function SoulCard({ soul, t, index, activated, onActivate, onOpenAura, notify })
             <div className="absolute inset-0 bg-gradient-to-t from-abyss-900 via-abyss-900/10 to-transparent" />
           </>
         ) : (
-          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,#16325A,#0A192F_70%)]">
-            <div className="lab-grid absolute inset-0 opacity-40" />
-            {/* Silhouette */}
-            <div className="relative grid place-items-center">
-              <span className="absolute h-20 w-20 rounded-full border border-neon/15" />
-              <span className="absolute h-28 w-28 rounded-full border border-dashed border-neon/10" />
-              {Glyph && <Glyph size={34} strokeWidth={1.2} className="text-silver-dark/60" />}
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-abyss-900 via-transparent to-transparent" />
-          </div>
+          <SoulArt listing={listing} Glyph={Glyph} />
         )}
         {/* Serial + status */}
         <span className="absolute start-2 top-2 rounded-md bg-black/50 px-1.5 py-0.5 font-mono text-[9px] tracking-widest text-silver backdrop-blur" dir="ltr">
@@ -77,12 +68,15 @@ function SoulCard({ soul, t, index, activated, onActivate, onOpenAura, notify })
       {/* Body */}
       <div className="relative -mt-7 flex flex-1 flex-col gap-2 p-2.5 pt-0">
         <div>
-          <h3 className={`font-display text-[13px] font-bold tracking-wider ${isAura ? "text-neon text-neon-glow" : "text-silver-light"}`} dir="ltr" style={{ textAlign: "start" }}>
+          <h3 className={`whitespace-nowrap font-display font-bold ${isAura ? "text-[13px] tracking-wider" : "text-[12px] tracking-wide"} ${isAura ? "text-neon text-neon-glow" : "text-silver-light"}`} dir="ltr" style={{ textAlign: "start" }}>
             {soul.name}
           </h3>
           {isAura && <p className="truncate text-[10px] text-silver">{v.therapist}</p>}
+          {!awake && listing?.price && (
+            <p className="mt-0.5 truncate font-mono text-[10px] font-semibold text-neon" dir="ltr" style={{ textAlign: "start" }}>{listing.price}</p>
+          )}
         </div>
-        {!awake && (
+        {isAura && !awake && (
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -94,6 +88,7 @@ function SoulCard({ soul, t, index, activated, onActivate, onOpenAura, notify })
             className="h-8 w-full rounded-lg border border-neon/20 bg-abyss-950/80 px-2 font-mono text-[11px] uppercase text-white placeholder:normal-case placeholder:text-silver-dark focus:border-neon/70 focus:outline-none focus:shadow-[0_0_10px_rgba(0,255,255,.3)]"
           />
         )}
+        {isAura && !awake && (
         <motion.button
           type="submit"
           whileTap={{ scale: 0.95 }}
@@ -106,47 +101,56 @@ function SoulCard({ soul, t, index, activated, onActivate, onOpenAura, notify })
             {awake ? v.open : v.start}
           </span>
         </motion.button>
+        )}
+        {!isAura && listing?.url && (
+          <a
+            href={listing.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={lang === "ar" ? `اشترِ ${soul.name} على OpenSea` : `Buy ${soul.name} on OpenSea`}
+            className="flex h-8 items-center justify-center gap-1 rounded-lg border border-neon/35 bg-neon/10 text-[11px] font-semibold text-neon transition hover:bg-neon/20"
+          >
+            <ShoppingCart size={12} />
+            <span>{lang === "ar" ? "اشترِ" : "Buy"}</span>
+          </a>
+        )}
       </div>
     </motion.form>
   );
 }
 
 
-function MarketplaceCard({ item, lang }) {
-  const isArabic = lang === "ar";
-  const images = item.imageCandidates?.length ? item.imageCandidates : item.image ? [item.image] : [];
-  const [imageIndex, setImageIndex] = useState(0);
-
+// Card art: the NFT image when available, otherwise the original silhouette.
+function SoulArt({ listing, Glyph }) {
+  const images = listing?.imageCandidates?.length ? listing.imageCandidates : listing?.image ? [listing.image] : [];
+  const [idx, setIdx] = useState(0);
+  const src = images[idx];
+  if (src) {
+    return (
+      <>
+        <img
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          decoding="async"
+          onError={() => setIdx((n) => n + 1)}
+          className="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-abyss-900 via-abyss-900/10 to-transparent" />
+      </>
+    );
+  }
   return (
-    <article className="group overflow-hidden rounded-2xl border border-neon/20 bg-abyss-900/85 shadow-[0_0_14px_rgba(0,255,255,.06)]">
-      <div className="relative aspect-[4/5] overflow-hidden bg-abyss-950">
-        {imageIndex < images.length ? (
-          <img
-            src={images[imageIndex]}
-            alt={item.name || "The First AI Soul NFT"}
-            loading="lazy"
-            onError={() => setImageIndex((current) => current + 1)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="grid h-full place-items-center text-3xl text-neon/40">✧</div>
-        )}
-        <span className="absolute start-2 top-2 rounded-md bg-black/65 px-2 py-1 font-mono text-[9px] text-neon" dir="ltr">#{item.tokenId || item.id}</span>
-        <span className="absolute end-2 top-2 rounded-md bg-black/65 px-2 py-1 text-[9px] text-silver">Polygon</span>
+    <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,#16325A,#0A192F_70%)]">
+      <div className="lab-grid absolute inset-0 opacity-40" />
+      {/* Silhouette */}
+      <div className="relative grid place-items-center">
+        <span className="absolute h-20 w-20 rounded-full border border-neon/15" />
+        <span className="absolute h-28 w-28 rounded-full border border-dashed border-neon/10" />
+        {Glyph && <Glyph size={34} strokeWidth={1.2} className="text-silver-dark/60" />}
       </div>
-      <div className="flex min-h-[112px] flex-col gap-2 p-2.5">
-        <h3 className="line-clamp-2 text-[12px] font-bold text-silver-light" dir="auto">{item.name || `NFT #${item.id}`}</h3>
-        <p className="font-mono text-[11px] font-semibold text-neon" dir="ltr">{item.price || (isArabic ? "السعر غير متاح" : "Price unavailable")}</p>
-        <a
-          href={item.url || "https://opensea.io/collection/the-first-ai-soul"}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-auto flex h-8 items-center justify-center rounded-lg border border-neon/35 bg-neon/10 text-[11px] font-semibold text-neon"
-        >
-          {isArabic ? "اشترِ على OpenSea" : "Buy on OpenSea"}
-        </a>
-      </div>
-    </article>
+      <div className="absolute inset-0 bg-gradient-to-t from-abyss-900 via-transparent to-transparent" />
+    </div>
   );
 }
 
@@ -154,8 +158,6 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
   const v = t.vault;
   const [marketItems, setMarketItems] = useState([]);
   const [marketLoading, setMarketLoading] = useState(true);
-  const [marketError, setMarketError] = useState(false);
-  const isArabic = lang === "ar";
 
   useEffect(() => {
     let active = true;
@@ -168,18 +170,12 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
         if (!active) return;
         setMarketItems(Array.isArray(data.items) ? data.items : []);
       })
-      .catch(() => {
-        if (active) setMarketError(true);
-      })
+      .catch(() => {})
       .finally(() => {
         if (active) setMarketLoading(false);
       });
     return () => { active = false; };
   }, []);
-
-  const visibleMarketItems = marketItems.filter(
-    (item) => !/dr\.?\s*aura|د\.?\s*[أإآا]ورا[ء]?/i.test(item.name || "")
-  );
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -208,12 +204,26 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
       <div className="no-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto px-3.5 pb-6">
         <p className="mb-3.5 px-0.5 text-[13px] text-silver">{v.intro}</p>
         <div className="grid grid-cols-3 gap-2.5">
-          {SOULS.map((s, i) => (
+          {[
+            SOULS[0],
+            ...marketItems
+              .filter((item) => !/dr\.?\s*aura|د\.?\s*[أإآا]ورا[ء]?/i.test(item.name || ""))
+              .map((item) => ({
+              id: `nft-${item.id}`,
+              name: item.name || `NFT #${item.tokenId}`,
+              serial: `#${item.tokenId}`,
+              glyph: "Atom",
+              listing: item,
+            })),
+          ].map((s, i) => (
             <SoulCard
               key={s.id}
               soul={s}
               index={i}
               t={t}
+              lang={lang}
+              listing={s.listing || null}
+              marketLoading={marketLoading}
               activated={activated}
               onActivate={onActivate}
               onOpenAura={onOpenAura}
@@ -222,34 +232,6 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
           ))}
         </div>
 
-        <section className="mt-7 border-t border-neon/15 pt-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-bold tracking-wide text-neon">
-              {isArabic ? "سوق OpenSea — أرواح متاحة للشراء" : "OPENSEA MARKETPLACE"}
-            </h2>
-            <span className="font-mono text-[10px] text-silver" dir="ltr">{visibleMarketItems.length}</span>
-          </div>
-
-          {marketLoading ? (
-            <p className="rounded-xl border border-neon/15 bg-abyss-900/70 p-4 text-center text-xs text-silver">
-              {isArabic ? "جارٍ تحميل السوق..." : "Loading marketplace..."}
-            </p>
-          ) : marketError ? (
-            <p className="rounded-xl border border-amber-400/25 bg-abyss-900/70 p-4 text-center text-xs text-silver">
-              {isArabic ? "تعذر تحميل السوق. حاول تحديث الصفحة." : "Marketplace unavailable. Please refresh."}
-            </p>
-          ) : visibleMarketItems.length === 0 ? (
-            <p className="rounded-xl border border-neon/15 bg-abyss-900/70 p-4 text-center text-xs text-silver">
-              {isArabic ? "لا توجد عناصر معروضة للبيع حاليًا." : "No NFTs listed for sale."}
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              {visibleMarketItems.map((item) => (
-                <MarketplaceCard key={item.id} item={item} lang={lang} />
-              ))}
-            </div>
-          )}
-        </section>
       </div>
     </div>
   );
