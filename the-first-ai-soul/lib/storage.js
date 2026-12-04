@@ -7,7 +7,7 @@ export const STORAGE_KEYS = {
   auraHistory: "aura_history",
 };
 
-export const FREE_DAILY_LIMIT = 20;
+export const FREE_DAILY_LIMIT = 50;
 export const ACTIVATION_CODE = "AURA-2026";
 
 function safeGet(key) {
