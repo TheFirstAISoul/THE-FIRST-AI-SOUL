@@ -96,6 +96,17 @@ export async function GET() {
       collection: COLLECTION,
       count: items.length,
       items,
+      diagnostics: {
+        listedNftCount: (nftData.nfts || []).length,
+        listingCount: (listingData.listings || []).length,
+        nftIdentifiers: (nftData.nfts || []).slice(0, 10).map(n => String(n.identifier)),
+        listingAssets: (listingData.listings || []).slice(0, 10).map(l => ({
+          identifier: l.asset?.identifier ?? null,
+          contract: l.asset?.contract ?? null,
+          chain: l.chain ?? null,
+          status: l.status ?? null
+        }))
+      },
       updatedAt: new Date().toISOString(),
     });
   } catch {
