@@ -93,12 +93,20 @@ function SoulCard({ soul, t, index, activated, onActivate, onOpenAura, notify })
 
 function MarketplaceCard({ item, lang }) {
   const isArabic = lang === "ar";
+  const images = item.imageCandidates?.length ? item.imageCandidates : item.image ? [item.image] : [];
+  const [imageIndex, setImageIndex] = useState(0);
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-neon/20 bg-abyss-900/85 shadow-[0_0_14px_rgba(0,255,255,.06)]">
       <div className="relative aspect-[4/5] overflow-hidden bg-abyss-950">
-        {item.image ? (
-          <img src={item.image} alt={item.name || "The First AI Soul NFT"} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+        {imageIndex < images.length ? (
+          <img
+            src={images[imageIndex]}
+            alt={item.name || "The First AI Soul NFT"}
+            loading="lazy"
+            onError={() => setImageIndex((current) => current + 1)}
+            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          />
         ) : (
           <div className="grid h-full place-items-center text-3xl text-neon/40">✧</div>
         )}
@@ -128,6 +136,9 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
   const [marketLoading, setMarketLoading] = useState(true);
   const [marketError, setMarketError] = useState(false);
   const isArabic = lang === "ar";
+  const visibleMarketItems = marketItems.filter(
+    (item) => !/dr[\s._-]*aura|د[\s.،-]*[أإآا]ورا[ء]?/i.test(item.name || "")
+  );
 
   useEffect(() => {
     let active = true;
@@ -178,7 +189,7 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
 
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-display text-sm font-bold tracking-wide text-neon">{isArabic ? "أرواح متاحة للامتلاك" : "SOULS AVAILABLE TO COLLECT"}</h2>
-          <span className="font-mono text-[10px] text-silver" dir="ltr">{marketItems.length} / 10</span>
+          <span className="font-mono text-[10px] text-silver" dir="ltr">{visibleMarketItems.length} / 10</span>
         </div>
 
         {marketLoading ? (
@@ -189,13 +200,13 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
           <div className="mb-4 rounded-xl border border-amber-400/25 bg-abyss-900/70 p-4 text-center text-xs text-silver">
             {isArabic ? "تعذر تحميل السوق الآن. حاول تحديث الصفحة." : "Marketplace is temporarily unavailable. Please refresh."}
           </div>
-        ) : marketItems.length === 0 ? (
+        ) : visibleMarketItems.length === 0 ? (
           <div className="mb-4 rounded-xl border border-neon/15 bg-abyss-900/70 p-4 text-center text-xs text-silver">
             {isArabic ? "لا توجد عناصر معروضة للبيع حاليًا." : "No NFTs are currently listed for sale."}
           </div>
         ) : (
           <div className="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {marketItems.map((item) => <MarketplaceCard key={item.id} item={item} lang={lang} />)}
+            {visibleMarketItems.map((item) => <MarketplaceCard key={item.id} item={item} lang={lang} />)}
           </div>
         )}
 

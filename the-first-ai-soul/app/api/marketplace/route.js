@@ -80,6 +80,7 @@ export async function GET() {
         return {
           id: String(nft.identifier),
           name: nft.name || `NFT #${nft.identifier}`,
+          imageCandidates: [nft.display_image_url, nft.image_url, nft.original_image_url].filter(Boolean),
           image: nft.display_image_url || nft.image_url || nft.original_image_url,
           description: nft.description || "",
           price: formatPrice(current),
