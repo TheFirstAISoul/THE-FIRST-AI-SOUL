@@ -120,22 +120,25 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
 }
 
 
-// Card art: the NFT image when available, otherwise the original silhouette.
+// Card art: the NFT image/video when available, otherwise the original silhouette.
+function isVideoUrl(u) {
+  return /\.(mp4|webm)(\?|$)/i.test(u || "");
+}
+
 function SoulArt({ listing, Glyph }) {
-  const images = listing?.imageCandidates?.length ? listing.imageCandidates : listing?.image ? [listing.image] : [];
+  const raw = listing?.imageCandidates?.length ? listing.imageCandidates : listing?.image ? [listing.image] : [];
+  const images = raw.filter((u, i) => u && raw.indexOf(u) === i);
   const [idx, setIdx] = useState(0);
   const src = images[idx];
   if (src) {
+    const mediaClass = "absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-105";
     return (
       <>
-        <img
-          src={src}
-          alt=""
-          referrerPolicy="no-referrer"
-          decoding="async"
-          onError={() => setIdx((n) => n + 1)}
-          className="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
-        />
+        {isVideoUrl(src) ? (
+          <video key={src} src={src} autoPlay muted loop playsInline preload="metadata" onError={() => setIdx((n) => n + 1)} className={mediaClass} />
+        ) : (
+          <img key={src} src={src} alt="" referrerPolicy="no-referrer" decoding="async" onError={() => setIdx((n) => n + 1)} className={mediaClass} />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-abyss-900 via-abyss-900/10 to-transparent" />
       </>
     );
@@ -158,6 +161,7 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
   const v = t.vault;
   const [marketItems, setMarketItems] = useState([]);
   const [marketLoading, setMarketLoading] = useState(true);
+  const [marketError, setMarketError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -170,7 +174,7 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
         if (!active) return;
         setMarketItems(Array.isArray(data.items) ? data.items : []);
       })
-      .catch(() => {})
+      .catch(() => { if (active) setMarketError(true); })
       .finally(() => {
         if (active) setMarketLoading(false);
       });
@@ -231,6 +235,11 @@ export default function Vault({ t, lang, setLang, activated, onActivate, onOpenA
             />
           ))}
         </div>
+        {marketError && (
+          <p className="mt-3 px-0.5 text-[12px] text-silver">
+            {lang === "ar" ? "تعذّر تحميل السوق الآن. حاول لاحقًا." : "Could not load the marketplace right now. Please try again later."}
+          </p>
+        )}
 
       </div>
     </div>

@@ -2,6 +2,7 @@
 export const STORAGE_KEYS = {
   lang: "lang",
   activated: "soul_activated",
+  activatedSouls: "activated_souls",
   chatDate: "chat_date",
   chatCount: "chat_count",
   auraHistory: "aura_history",
@@ -70,8 +71,37 @@ export function incrementChatCount() {
 export function resetDemoData() {
   try {
     window.localStorage.removeItem(STORAGE_KEYS.activated);
+    window.localStorage.removeItem(STORAGE_KEYS.activatedSouls);
     window.localStorage.removeItem(STORAGE_KEYS.chatDate);
     window.localStorage.removeItem(STORAGE_KEYS.chatCount);
     window.localStorage.removeItem(STORAGE_KEYS.auraHistory);
   } catch (e) { /* ignore */ }
+}
+
+
+// Independent activation state for each Soul.
+// This is local UI state only, not proof of NFT ownership.
+export function loadActivatedSoulIds() {
+  try {
+    const parsed = JSON.parse(safeGet(STORAGE_KEYS.activatedSouls) || "[]");
+    const ids = Array.isArray(parsed)
+      ? parsed.filter((id) => typeof id === "string")
+      : [];
+    if (loadActivated() && !ids.includes("aura")) ids.push("aura");
+    return [...new Set(ids)];
+  } catch (e) {
+    return loadActivated() ? ["aura"] : [];
+  }
+}
+
+export function isSoulActivated(id) {
+  return loadActivatedSoulIds().includes(id);
+}
+
+export function saveSoulActivated(id, active) {
+  if (typeof id !== "string" || !id) return;
+  const ids = loadActivatedSoulIds().filter((item) => item !== id);
+  if (active) ids.push(id);
+  safeSet(STORAGE_KEYS.activatedSouls, JSON.stringify(ids));
+  if (id === "aura") saveActivated(active);
 }

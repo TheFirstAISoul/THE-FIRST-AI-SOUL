@@ -1,9 +1,10 @@
-import { Chakra_Petch, IBM_Plex_Sans_Arabic, Share_Tech_Mono } from "next/font/google";
 import "./globals.css";
+import "@rainbow-me/rainbowkit/styles.css";
+import WalletProviders from "@/components/WalletProviders";
 
-const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-chakra", display: "swap" });
-const plexAr = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-plexar", display: "swap" });
-const mono = Share_Tech_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-mono-src", display: "swap" });
+const chakra = { variable: "font-chakra" };
+const plexAr = { variable: "font-plexar" };
+const mono = { variable: "font-mono-src" };
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -31,7 +32,7 @@ export default function RootLayout({ children }) {
         <link rel="icon" href={`${BASE}/icons/icon-192.png`} />
         <link rel="apple-touch-icon" href={`${BASE}/icons/apple-touch-icon.png`} />
       </head>
-      <body>{children}</body>
+      <body><WalletProviders>{children}</WalletProviders></body>
     </html>
   );
 }
