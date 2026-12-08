@@ -6,6 +6,16 @@ import { Mic, SendHorizontal, CheckCheck } from "lucide-react";
 const timeOf = (ts, lang) =>
   new Date(ts).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" });
 
+function Typewriter({ text }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    setN(0);
+    const id = setInterval(() => setN((c) => (c >= text.length ? c : c + 1)), 28);
+    return () => clearInterval(id);
+  }, [text]);
+  return <>{text.slice(0, n)}</>;
+}
+
 function Bubble({ m, lang, avatar }) {
   const mine = m.role === "user";
   return (
@@ -24,7 +34,7 @@ function Bubble({ m, lang, avatar }) {
             : "glass rounded-2xl rounded-es-md text-silver-light"
         }`}
       >
-        {m.text}
+        {m.id === "greet" ? <Typewriter text={m.text} /> : m.text}
         <span className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${mine ? "text-neon/70" : "text-silver-dark"}`}>
           {timeOf(m.ts, lang)}
           {mine && <CheckCheck size={13} />}

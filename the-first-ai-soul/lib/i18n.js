@@ -52,10 +52,10 @@ export const translations = {
       placeholder: "Ask about the project, NFTs, Web3…",
       left: (n, max) => `Messages left today: ${n}/${max}`,
       limitTitle: "Daily free limit reached",
-      limitBody: "You've used all 20 free messages for today. They refresh tomorrow — or awaken Dr. AuRa for unlimited sessions.",
+      limitBody: "You have reached today's free limit. Your messages will renew tomorrow at 12:00 AM — or awaken Dr. AuRa for unlimited sessions.",
       unlock: "Unlock Dr. Aura by purchasing the NFT",
       greeting:
-        "Hi, I'm AXIOM — the free guide to The First AI Soul. Ask me about the project, how to get a Soul NFT, or anything Web3. You have 20 free messages a day.",
+        "Hi, I'm AXIOM — the free guide to The First AI Soul. Ask me about the project, how to get a Soul NFT, or anything Web3.",
       suggestions: [
         "What is The First AI Soul?",
         "How do I buy the NFT?",
@@ -140,10 +140,10 @@ export const translations = {
       placeholder: "اسأل عن المشروع أو الـ NFT أو الـ Web3…",
       left: (n, max) => `الرسائل المتبقية اليوم: ${n}/${max}`,
       limitTitle: "انتهى الحد المجاني اليومي",
-      limitBody: "استخدمت رسائلك المجانية العشرين لهذا اليوم. تتجدد غداً — أو أيقظ د. أورا لجلسات بلا حدود.",
+      limitBody: "انتهى حدك المجاني لهذا اليوم. ستتجدد رسائلك غداً عند الساعة 12:00 صباحاً — أو أيقظ د. أورا لجلسات بلا حدود.",
       unlock: "افتح د. أورا بشراء الـ NFT",
       greeting:
-        "مرحباً، أنا أكسيوم — الدليل المجاني لمشروع الروح الأولى. اسألني عن المشروع، أو كيف تحصل على NFT الروح، أو أي شيء عن الـ Web3. لديك 20 رسالة مجانية يومياً.",
+        "مرحباً، أنا أكسيوم — الدليل المجاني لمشروع الروح الأولى. اسألني عن المشروع، أو كيف تحصل على NFT الروح، أو أي شيء عن الـ Web3.",
       suggestions: [
         "ما هو مشروع الروح الأولى؟",
         "كيف أشتري الـ NFT؟",

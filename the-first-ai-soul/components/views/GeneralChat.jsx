@@ -104,20 +104,6 @@ export default function GeneralChat({ t, lang, setLang, messages, setMessages, o
                 ))}
               </div>
             )}
-            {/* Daily counter */}
-            <div className="flex items-center gap-2.5">
-              <span className={`shrink-0 text-[12px] font-medium ${low ? "text-neon text-neon-glow" : "text-silver"}`}>
-                {g.left(left, FREE_DAILY_LIMIT)}
-              </span>
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/5">
-                <motion.div
-                  className="h-full rounded-full bg-neon shadow-neon-sm"
-                  initial={false}
-                  animate={{ width: `${pct}%` }}
-                  transition={{ type: "spring", damping: 20 }}
-                />
-              </div>
-            </div>
           </div>
         }
         locked={
