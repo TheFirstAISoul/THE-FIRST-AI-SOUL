@@ -76,7 +76,7 @@ export default function App() {
   const t = translations[lang];
 
   const go = (v) => { setSheet(null); setView(v); };
-  const handleContinue = () => go(activated ? "aura" : "general");
+  const handleContinue = () => go("general");
   const handleActivate = () => { saveActivated(true); setActivated(true); go("awakening"); };
   const finishAwakening = useCallback(() => setView("aura"), []);
 
