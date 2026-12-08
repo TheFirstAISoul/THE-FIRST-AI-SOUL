@@ -76,7 +76,19 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             <p className="mt-0.5 truncate font-mono text-[10px] font-semibold text-neon" dir="ltr" style={{ textAlign: "start" }}>{listing.price}</p>
           )}
         </div>
-        {isAura && !awake && (
+        {(isAura || listing?.url) && (
+          <a
+            href={isAura ? "https://opensea.io/assets/polygon/0x505dc9ac90e95d3bd13880390d1efb57f5373d87/29" : listing.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={lang === "ar" ? `اشترِ ${soul.name} على OpenSea` : `Buy ${soul.name} on OpenSea`}
+            className="flex h-8 items-center justify-center gap-1 rounded-lg border border-neon/35 bg-neon/10 text-[11px] font-semibold text-neon transition hover:bg-neon/20"
+          >
+            <ShoppingCart size={12} />
+            <span>{lang === "ar" ? "اشترِ" : "Buy"}</span>
+          </a>
+        )}
+        {(isAura ? !awake : true) && (
           <input
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -88,32 +100,16 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             className="h-8 w-full rounded-lg border border-neon/20 bg-abyss-950/80 px-2 font-mono text-[11px] uppercase text-white placeholder:normal-case placeholder:text-silver-dark focus:border-neon/70 focus:outline-none focus:shadow-[0_0_10px_rgba(0,255,255,.3)]"
           />
         )}
-        {isAura && !awake && (
         <motion.button
           type="submit"
           whileTap={{ scale: 0.95 }}
-          className={`mt-auto flex h-8 items-center justify-center gap-1 rounded-lg text-[12px] font-semibold uppercase tracking-wider transition ${
-            isAura ? "btn-neon" : "border border-neon/25 bg-neon/5 text-neon/70 hover:bg-neon/10"
-          }`}
+          className="btn-neon mt-auto flex h-8 items-center justify-center gap-1 rounded-lg text-[12px] font-semibold uppercase tracking-wider transition"
         >
           <span className="relative z-10 flex items-center gap-1">
             <Play size={12} className={t.dir === "rtl" ? "-scale-x-100" : ""} fill="currentColor" />
             {awake ? v.open : v.start}
           </span>
         </motion.button>
-        )}
-        {!isAura && listing?.url && (
-          <a
-            href={listing.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={lang === "ar" ? `اشترِ ${soul.name} على OpenSea` : `Buy ${soul.name} on OpenSea`}
-            className="flex h-8 items-center justify-center gap-1 rounded-lg border border-neon/35 bg-neon/10 text-[11px] font-semibold text-neon transition hover:bg-neon/20"
-          >
-            <ShoppingCart size={12} />
-            <span>{lang === "ar" ? "اشترِ" : "Buy"}</span>
-          </a>
-        )}
       </div>
     </motion.form>
   );
