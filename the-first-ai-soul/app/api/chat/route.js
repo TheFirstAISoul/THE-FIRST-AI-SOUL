@@ -46,8 +46,23 @@ Do not give financial or investment advice. You can answer general Web3 and NFT 
 Keep answers clear and reasonably short.
 `;
 
+const HITS = new Map();
+const WINDOW_MS = 60000;
+const MAX_HITS = 15;
+
+function tooMany(request) {
+  const ip = (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  if (HITS.size > 5000) HITS.clear();
+  const recent = (HITS.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  HITS.set(ip, recent);
+  return recent.length > MAX_HITS;
+}
+
 export async function POST(request) {
   try {
+    if (tooMany(request)) return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
