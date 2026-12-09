@@ -8,6 +8,7 @@ import LabBackdrop from "@/components/ui/LabBackdrop";
 import LangToggle from "@/components/ui/LangToggle";
 import { SOULS, AURA_IMAGE } from "@/lib/souls";
 import { ACTIVATION_CODE } from "@/lib/storage";
+import { getArchive } from "@/lib/archive";
 
 const GLYPHS = { Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network };
 
@@ -17,6 +18,8 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
   const [shake, setShake] = useState(0);
   const isAura = soul.id === "aura";
   const awake = isAura && activated;
+  const [openFile, setOpenFile] = useState(false);
+  const rec = getArchive(isAura ? "aura" : (soul.name || "").split(":")[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const Glyph = GLYPHS[soul.glyph];
 
   const start = (e) => {
@@ -110,7 +113,25 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             {awake ? v.open : v.start}
           </span>
         </motion.button>
+        <button
+          type="button"
+          onClick={() => setOpenFile(true)}
+          className="flex h-7 items-center justify-center rounded-lg border border-neon/20 text-[10px] font-semibold uppercase tracking-widest text-silver transition hover:border-neon/50 hover:text-neon"
+        >
+          {lang === "ar" ? "ملف الأرشيف" : "Archive File"}
+        </button>
       </div>
+      {openFile && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={() => setOpenFile(false)}>
+          <div className="max-h-[80vh] w-full max-w-sm overflow-y-auto rounded-xl border border-neon/40 bg-abyss-950 p-4 font-mono text-[11px] leading-relaxed text-silver-light" onClick={(e) => e.stopPropagation()} dir="ltr">
+            <p className="text-[9px] tracking-widest text-neon">AXIOM ARCHIVE {rec ? `· ${rec.ref} · ${rec.classification}` : ""}</p>
+            <p className="mt-1 inline-block rounded border border-yellow-400/50 px-1.5 text-[9px] text-yellow-300">PROPOSAL</p>
+            <h4 className="mt-2 text-[12px] font-bold text-neon">{rec ? rec.title : soul.name}</h4>
+            {rec ? rec.body.map((line, i) => <p key={i} className="mt-2">{line}</p>) : <p className="mt-2 text-silver">{lang === "ar" ? "الملف قيد الفتح." : "FILE PENDING DECLASSIFICATION."}</p>}
+            <button type="button" onClick={() => setOpenFile(false)} className="mt-4 text-[10px] uppercase tracking-widest text-neon">{lang === "ar" ? "إغلاق" : "Close"}</button>
+          </div>
+        </div>
+      )}
     </motion.form>
   );
 }
