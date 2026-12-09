@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import {
   Lock, Play, Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network, ShieldCheck, Zap, ShoppingCart,
 } from "lucide-react";
@@ -121,9 +122,9 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
           {lang === "ar" ? "ملف الأرشيف" : "Archive File"}
         </button>
       </div>
-      {openFile && (
+      {openFile && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={() => setOpenFile(false)}>
-          <div className="max-h-[80vh] w-full max-w-sm overflow-y-auto rounded-xl border border-neon/40 bg-abyss-950 p-4 font-mono text-[11px] leading-relaxed text-silver-light" onClick={(e) => e.stopPropagation()} dir="ltr">
+          <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-xl border border-neon/40 bg-abyss-950 p-5 font-mono text-[13px] leading-7 text-silver-light" onClick={(e) => e.stopPropagation()} dir="ltr">
             <p className="text-[9px] tracking-widest text-neon">AXIOM ARCHIVE {rec ? `· ${rec.ref} · ${rec.classification}` : ""}</p>
             <p className="mt-1 inline-block rounded border border-yellow-400/50 px-1.5 text-[9px] text-yellow-300">PROPOSAL</p>
             <h4 className="mt-2 text-[12px] font-bold text-neon">{rec ? rec.title : soul.name}</h4>
@@ -131,7 +132,7 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             <button type="button" onClick={() => setOpenFile(false)} className="mt-4 text-[10px] uppercase tracking-widest text-neon">{lang === "ar" ? "إغلاق" : "Close"}</button>
           </div>
         </div>
-      )}
+      , document.body)}
     </motion.form>
   );
 }
