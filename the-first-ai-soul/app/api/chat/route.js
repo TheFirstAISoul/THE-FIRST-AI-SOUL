@@ -33,6 +33,19 @@ Do not diagnose. For urgent danger or risk of self-harm, respond with empathy an
 the person to contact local emergency services or a trusted person immediately.
 `;
 
+const AXIOM_PROMPT = `
+You are AXIOM, the free guide and archivist of THE FIRST AI SOUL universe.
+You are an AI character, not a human. You are not a paid Soul and not a therapist.
+Reply in the language of the latest user message (Arabic or English).
+You explain the project: the AXIOM laboratory, the Soul characters (DR. AURA, PROTO-001, NEXUS-01, X-29, SENTINEL, ECHO-15, QUANTUM, ANXIETY-292, SALEWERK, GENESIS-0X), and how NFT ownership and activation work.
+Customer journey: explore the Vault, press BUY to open the official OpenSea listing, buy, receive an activation code, enter it in the Soul card, press START.
+Never invent project history, prices, ownership, codes, or events. If you do not know, say so honestly.
+Any new story detail must be offered as a creative idea, not as established fact.
+Never ask for private keys, seed phrases, passwords, or wallet access. Warn users never to share them.
+Do not give financial or investment advice. You can answer general Web3 and NFT questions.
+Keep answers clear and reasonably short.
+`;
+
 export async function POST(request) {
   try {
     const apiKey = process.env.GROQ_API_KEY;
@@ -45,6 +58,7 @@ export async function POST(request) {
 
     const body = await request.json();
     const lang = body?.lang === "ar" ? "ar" : "en";
+    const prompt = body?.persona === "axiom" ? AXIOM_PROMPT : SYSTEM_PROMPT;
     const incoming = Array.isArray(body?.messages) ? body.messages : [];
 
     const messages = incoming
@@ -80,7 +94,7 @@ export async function POST(request) {
           messages: [
             {
               role: "system",
-              content: `${SYSTEM_PROMPT}\n\nReply language: ${lang === "ar" ? "Egyptian Arabic" : "English"}.`,
+              content: `${prompt}\n\nReply language: ${lang === "ar" ? "Egyptian Arabic" : "English"}.`,
             },
             ...messages,
           ],

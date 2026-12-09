@@ -33,16 +33,32 @@ export default function GeneralChat({ t, lang, setLang, messages, setMessages, o
   const exhausted = left === 0;
   const lockedNow = exhausted && !typing;
 
-  const send = (text) => {
+  const send = async (text) => {
     if (exhausted) return;
     const next = incrementChatCount();
     setCount(next);
-    setMessages((m) => [...m, { id: Date.now() + "u", role: "user", text, ts: Date.now() }]);
+    const userMsg = { id: Date.now() + "u", role: "user", text, ts: Date.now() };
+    setMessages((m) => [...m, userMsg]);
     setTyping(true);
-    timer.current = setTimeout(() => {
-      setMessages((m) => [...m, { id: Date.now() + "a", role: "ai", text: getAxiomReply(text, lang), ts: Date.now() }]);
-      setTyping(false);
-    }, 1000);
+    let reply = "";
+    try {
+      const history = [...messages, userMsg].slice(-24).map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: String(m.text || "").slice(0, 3000),
+      }));
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history, lang, persona: "axiom" }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.reply) throw new Error("AI failed");
+      reply = data.reply;
+    } catch (e) {
+      reply = getAxiomReply(text, lang);
+    }
+    setMessages((m) => [...m, { id: Date.now() + "a", role: "ai", text: reply, ts: Date.now() }]);
+    setTyping(false);
   };
 
   const allMessages = [{ id: "greet", role: "ai", text: g.greeting, ts: messages[0]?.ts || Date.now() }, ...messages];
