@@ -10,6 +10,7 @@ import LangToggle from "@/components/ui/LangToggle";
 import { SOULS, AURA_IMAGE } from "@/lib/souls";
 import { ACTIVATION_CODE } from "@/lib/storage";
 import { getArchive } from "@/lib/archive";
+import WalletUnlock from "@/components/WalletUnlock";
 
 const GLYPHS = { Atom, Sparkles, AudioWaveform, Moon, Orbit, Feather, Hourglass, Network };
 
@@ -114,6 +115,9 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             {awake ? v.open : v.start}
           </span>
         </motion.button>
+        {isAura && !awake && (
+          <WalletUnlock soul="aura" lang={lang} onVerified={onActivate} onError={notify} />
+        )}
         <button
           type="button"
           onClick={() => setOpenFile(true)}
