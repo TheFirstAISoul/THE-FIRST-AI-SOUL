@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readSession, SESSION_COOKIE } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,6 +75,10 @@ export async function POST(request) {
     const body = await request.json();
     const lang = body?.lang === "ar" ? "ar" : "en";
     const prompt = body?.persona === "axiom" ? AXIOM_PROMPT : SYSTEM_PROMPT;
+    if (body?.persona !== "axiom") {
+      const sess = await readSession(request.cookies.get(SESSION_COOKIE)?.value);
+      if (!sess || sess.soul !== "aura") return NextResponse.json({ error: "Ownership session required." }, { status: 401 });
+    }
     const incoming = Array.isArray(body?.messages) ? body.messages : [];
 
     const messages = incoming
