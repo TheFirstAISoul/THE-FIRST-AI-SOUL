@@ -8,7 +8,6 @@ import {
 import LabBackdrop from "@/components/ui/LabBackdrop";
 import LangToggle from "@/components/ui/LangToggle";
 import { SOULS, AURA_IMAGE } from "@/lib/souls";
-import { ACTIVATION_CODE } from "@/lib/storage";
 import { getArchive } from "@/lib/archive";
 import WalletUnlock from "@/components/WalletUnlock";
 
@@ -30,7 +29,7 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
     if (!isAura) { notify(v.notAvailable); return; }
     const c = code.trim().toUpperCase();
     if (!c) { notify(v.emptyCode); setShake((s) => s + 1); return; }
-    if (c === ACTIVATION_CODE) onActivate();
+    if (false) onActivate();
     else { notify(v.invalidCode); setShake((s) => s + 1); }
   };
 

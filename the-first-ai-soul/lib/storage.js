@@ -9,7 +9,6 @@ export const STORAGE_KEYS = {
 };
 
 export const FREE_DAILY_LIMIT = 100;
-export const ACTIVATION_CODE = "AURA-2026";
 
 function safeGet(key) {
   try { return window.localStorage.getItem(key); } catch (e) { return null; }
