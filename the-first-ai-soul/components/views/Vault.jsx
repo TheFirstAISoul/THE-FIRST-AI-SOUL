@@ -92,18 +92,7 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             <span>{lang === "ar" ? "اشترِ" : "Buy"}</span>
           </a>
         )}
-        {(isAura ? !awake : true) && (
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={v.enterCode}
-            aria-label={`${soul.name} — ${v.enterCode}`}
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            className="h-8 w-full rounded-lg border border-neon/20 bg-abyss-950/80 px-2 font-mono text-[11px] uppercase text-white placeholder:normal-case placeholder:text-silver-dark focus:border-neon/70 focus:outline-none focus:shadow-[0_0_10px_rgba(0,255,255,.3)]"
-          />
-        )}
+        {awake && (
         <motion.button
           type="submit"
           whileTap={{ scale: 0.95 }}
@@ -114,6 +103,7 @@ function SoulCard({ soul, t, lang, index, activated, onActivate, onOpenAura, not
             {awake ? v.open : v.start}
           </span>
         </motion.button>
+        )}
         {isAura && !awake && (
           <WalletUnlock soul="aura" lang={lang} onVerified={onActivate} onError={notify} />
         )}
