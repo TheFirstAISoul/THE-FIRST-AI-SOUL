@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { buildMessage, parseFields, checkFresh, CHAIN_ID, verifySignature, balanceOf1155 } from "@/lib/siwe";
 import { signSession, SESSION_COOKIE, cookieOptions } from "@/lib/session";
 import { CONTRACT, tokenFor } from "@/lib/ownership";
@@ -23,7 +23,7 @@ export async function POST(request) {
     if (!checkFresh(f.issuedAt)) return bad("Request expired.");
     const expected = buildMessage({ domain, address: f.address, nonce: f.nonce, issuedAt: f.issuedAt });
     if (expected !== message) return bad("Message mismatch.");
-    const { data: ok, error: nErr } = await supabaseAdmin.rpc("consume_nonce", { p_nonce: f.nonce });
+    const { data: ok, error: nErr } = await getSupabaseAdmin().rpc("consume_nonce", { p_nonce: f.nonce });
     if (nErr || ok !== true) return bad("Invalid or used nonce.", 401);
     const valid = await verifySignature({ address: f.address, message, signature });
     if (!valid) return bad("Invalid signature.", 401);
